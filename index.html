@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALL TOOLS BLIZARD — Neo Brutalism Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFF8E7;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --accent: #FFE600;
+      --accent-alt: #00F0FF;
+      --pink: #FF6B9D;
+      --cyan: #00F0FF;
+      --lime: #7CFF00;
+      --purple: #B388FF;
+      --orange: #FF8A00;
+      --border: 3px solid #111111;
+      --shadow: 6px 6px 0px #111111;
+      --shadow-sm: 4px 4px 0px #111111;
+      --shadow-hover: 2px 2px 0px #111111;
+    }
+
+    body.theme-cyan {
+      --bg: #E8FCFF;
+      --accent: #00F0FF;
+      --accent-alt: #FFE600;
+    }
+    body.theme-pink {
+      --bg: #FFF0F6;
+      --accent: #FF6B9D;
+      --accent-alt: #7CFF00;
+    }
+    body.theme-dark {
+      --bg: #18181B;
+      --surface: #242429;
+      --ink: #FAFAFA;
+      --accent: #FFE600;
+      --accent-alt: #00F0FF;
+      --border: 3px solid #FAFAFA;
+      --shadow: 6px 6px 0px #000000;
+      --shadow-sm: 4px 4px 0px #000000;
+      --shadow-hover: 2px 2px 0px #000000;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--ink) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .neo-box {
+      background: var(--surface);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 0px;
+    }
+
+    .neo-btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      padding: 9px 16px;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      background: var(--accent);
+      color: #111111;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 12px;
+      transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .neo-btn:hover { transform: translate(2px, 2px); box-shadow: var(--shadow-hover); }
+    .neo-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #111; }
+    .neo-btn.cyan { background: var(--cyan); color: #111; }
+    .neo-btn.pink { background: var(--pink); color: #111; }
+    .neo-btn.lime { background: var(--lime); color: #111; }
+    .neo-btn.purple { background: var(--purple); color: #111; }
+    .neo-btn.orange { background: var(--orange); color: #111; }
+    .neo-btn.white { background: var(--surface); color: var(--ink); }
+    .neo-btn.dark { background: #111111; color: #FFFFFF; }
+
+    .neo-input, .neo-select, .neo-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: var(--border);
+      background: var(--surface);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .neo-input:focus, .neo-select:focus, .neo-textarea:focus {
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border: 2px solid #111111;
+      background: var(--lime);
+      color: #111111;
+      text-transform: uppercase;
+    }
+
+    /* INTRO SCREEN */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #intro-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .intro-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.45), transparent 30%, rgba(0,0,0,0.7));
+      pointer-events: none;
+    }
+    .intro-overlay > * { pointer-events: auto; }
+    .intro-brand {
+      font-size: clamp(22px, 5vw, 42px);
+      font-weight: 700;
+      color: #FFE600;
+      background: #111111;
+      border: 3px solid #FFE600;
+      padding: 8px 18px;
+      align-self: flex-start;
+    }
+    .intro-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.8);
+      z-index: 5000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-card {
+      max-width: 540px;
+      width: 100%;
+      background: var(--surface);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: 10px 10px 0 #111111;
+      padding: 24px;
+      position: relative;
+    }
+    .modal-card.wide { max-width: 840px; max-height: 90vh; overflow-y: auto; }
+
+    /* HEADER / NAV */
+    #app { display: none; padding-bottom: 130px; }
+    header {
+      background: var(--accent);
+      border-bottom: 4px solid #111111;
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      background: #111111;
+      color: var(--cyan);
+      padding: 6px 14px;
+      border: 3px solid #111111;
+      box-shadow: 3px 3px 0 #FFFFFF;
+      letter-spacing: 1px;
+    }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-btn.active {
+      background: #111111;
+      color: #FFE600;
+      box-shadow: 2px 2px 0 var(--pink);
+    }
+
+    /* ANNOUNCEMENT TICKER */
+    .ticker-bar {
+      background: #111111;
+      color: #FFE600;
+      border-bottom: 3px solid #111111;
+      padding: 8px 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerMove 24s linear infinite;
+    }
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-200%); }
+    }
+
+    /* MAIN */
+    main { max-width: 1320px; margin: 22px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* DASHBOARD */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .video-card {
+      position: relative;
+      background: #000000;
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .video-card video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .video-overlay-info {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.9));
+      color: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .clock-panel { display: flex; flex-direction: column; gap: 16px; }
+    .clock-card { padding: 20px; background: var(--cyan); color: #111; }
+    .clock-time {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(32px, 5vw, 46px);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .clock-date {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 8px;
+      background: #111111;
+      color: #FFE600;
+      padding: 6px 10px;
+      display: inline-block;
+    }
+
+    .panel-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .stat-card { padding: 18px; cursor: pointer; color: #111; }
+    .stat-card h3 { font-size: 26px; margin-bottom: 4px; }
+
+    /* TOOLS */
+    .tools-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .tool-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tool-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-title { font-size: 18px; font-weight: 700; margin-top: 8px; }
+    .tool-desc { font-size: 12px; font-family: 'Space Mono', monospace; opacity: 0.85; margin-top: 4px; }
+    .pin-btn {
+      padding: 4px 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      border: 2px solid #111;
+      background: #FFF;
+      color: #111;
+      cursor: pointer;
+    }
+    .pin-btn.pinned { background: var(--orange); }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      background: #111111;
+      color: var(--lime);
+      border: 3px solid #111111;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      max-height: 480px;
+    }
+    .result-box img, .result-box video {
+      max-width: 100%;
+      border: 3px solid #FFFFFF;
+      display: block;
+      margin: 0 auto 12px auto;
+      background: #000000;
+    }
+
+    /* BLIZCHAT */
+    .chat-wrap { max-width: 880px; margin: 0 auto; }
+    .chat-messages {
+      height: 430px;
+      overflow-y: auto;
+      padding: 16px;
+      background: var(--surface);
+      border: 3px solid #111111;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .chat-msg {
+      padding: 10px 14px;
+      border: 2px solid #111111;
+      background: #F3F4F6;
+      color: #111111;
+      max-width: 82%;
+      align-self: flex-start;
+      box-shadow: 3px 3px 0 #111111;
+    }
+    .chat-msg.me {
+      background: var(--lime);
+      align-self: flex-end;
+    }
+    .chat-meta {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .reply-quote {
+      background: rgba(0,0,0,0.08);
+      border-left: 3px solid #111111;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 6px;
+    }
+    .chat-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .mini-chip {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border: 1.5px solid #111111;
+      background: #FFFFFF;
+      color: #111111;
+      cursor: pointer;
+    }
+    .mini-chip.active { background: var(--accent); }
+
+    /* BLIZMUSIC */
+    .music-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .track-card {
+      background: var(--surface);
+      border: 3px solid #111111;
+      box-shadow: 4px 4px 0 #111111;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .track-art {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border: 2px solid #111111;
+      background: #111111;
+    }
+
+    /* FLOATING MINI PLAYER */
+    #floating-player {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      width: min(360px, calc(100vw - 32px));
+      background: #111111;
+      color: #FFFFFF;
+      border: 3px solid #FFE600;
+      box-shadow: 6px 6px 0 var(--pink);
+      z-index: 900;
+      padding: 12px;
+      display: none;
+    }
+    #floating-player.active { display: block; }
+    .fp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      cursor: move;
+      user-select: none;
+    }
+    .fp-body {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .fp-body img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border: 2px solid #FFE600;
+    }
+    .fp-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .fp-progress {
+      flex: 1;
+      height: 8px;
+      background: #333333;
+      border: 1px solid #FFFFFF;
+      cursor: pointer;
+    }
+    .fp-progress-bar {
+      height: 100%;
+      background: var(--cyan);
+      width: 0%;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      right: 18px;
+      background: #111111;
+      color: #7CFF00;
+      border: 3px solid #7CFF00;
+      box-shadow: 4px 4px 0 #111111;
+      padding: 10px 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9500;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body class="theme-yellow">
+
+  <div id="toast" class="toast"></div>
+
+  <!-- INTRO SCREEN -->
+  <div id="intro-screen">
+    <video id="intro-video" playsinline autoplay muted>
+      <source src="https://files.catbox.moe/r4r1mu.mp4" type="video/mp4">
+    </video>
+    <div class="intro-overlay">
+      <div class="intro-brand">ALL TOOLS BLIZARD</div>
+      <div class="intro-controls">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="neo-btn cyan" onclick="toggleIntroSound()">UNMUTE / MUTE</button>
+          <button class="neo-btn pink" onclick="enterDashboard()">SKIP INTRO</button>
+        </div>
+        <span class="badge" style="background:#FFE600;">AUTO ENTER AFTER VIDEO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP JOIN CHANNEL ZENFIX -->
+  <div id="zenfix-popup" class="modal-backdrop">
+    <div class="modal-card" style="background: #FFE600; color:#111;">
+      <span class="badge" style="background: var(--pink); color:#111; margin-bottom:10px;">OFFICIAL CHANNEL</span>
+      <h2 style="font-size:26px; margin-bottom:10px;">JOIN CHANNEL ZENFIX</h2>
+      <p style="font-size:14px; margin-bottom:18px; line-height:1.5;">
+        Dapatkan update tools terbaru, API key, script keren, dan informasi penting langsung dari Channel WhatsApp resmi <strong>Zenfix</strong>.
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="neo-btn lime" href="https://whatsapp.com/channel/0029Vb9LJAfDZ4LWCTFf5Z1q" target="_blank" rel="noopener">
+          JOIN CHANNEL WHATSAPP
+        </a>
+        <button class="neo-btn white" onclick="closeZenfixPopup()">SKIP DULU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOL EXECUTOR MODAL -->
+  <div id="tool-modal" class="modal-backdrop">
+    <div class="modal-card wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+        <div>
+          <span class="badge" id="tm-cat">CANVAS</span>
+          <h2 id="tm-title" style="font-size:24px; margin-top:4px;">Tool Name</h2>
+        </div>
+        <button class="neo-btn pink" onclick="closeToolModal()">TUTUP</button>
+      </div>
+      <form id="tm-form" style="display:grid; gap:12px;"></form>
+      <div id="tm-output" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app">
+    <header>
+      <div class="nav-wrap">
+        <div class="logo">BLIZARD HUB</div>
+        <nav>
+          <button class="neo-btn white nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">DASHBOARD</button>
+          <button class="neo-btn cyan nav-btn" data-tab="tools" onclick="switchTab('tools')">TOOLS (35)</button>
+          <button class="neo-btn pink nav-btn" data-tab="chat" onclick="switchTab('chat')">BLIZCHAT</button>
+          <button class="neo-btn lime nav-btn" data-tab="music" onclick="switchTab('music')">BLIZMUSIC</button>
+          <button class="neo-btn white" id="sfx-toggle-btn" onclick="toggleSfx()">SFX: ON</button>
+        </nav>
+      </div>
+    </header>
+
+    <div class="ticker-bar">
+      <span class="ticker-text">
+        ALL TOOLS BLIZARD ACTIVE // 35 API TOOLS READY // BLIZCHAT GLOBAL ROOM (ALL MEMBER) // BLIZMUSIC PLAYLIST & GAMING MODE // CHANNEL ZENFIX: HTTPS://WHATSAPP.COM/CHANNEL/0029VB9LJAFDZ4LWCTFF5Z1Q //
+      </span>
+    </div>
+
+    <main>
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="section active">
+        <div class="hero-grid">
+          <div class="neo-box video-card">
+            <video autoplay loop muted playsinline>
+              <source src="https://files.catbox.moe/0uuxyy.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay-info">
+              <div>
+                <span class="badge" style="background:var(--pink); color:#111;">4K LIVE DASHBOARD</span>
+                <h1 style="font-size:clamp(24px,4vw,38px); margin-top:6px;">ALL TOOLS BLIZARD</h1>
+                <p style="font-family:'Space Mono', monospace; font-size:12px;">Neo-Brutalism Multitools Hub // By Savero</p>
+              </div>
+              <button class="neo-btn" onclick="switchTab('tools')">BUKA SEMUA TOOLS</button>
+            </div>
+          </div>
+
+          <div class="clock-panel">
+            <div class="neo-box clock-card">
+              <span class="badge" style="background:#FFF; margin-bottom:8px;">WAKTU REAL-TIME</span>
+              <div class="clock-time" id="live-time">00:00:00</div>
+              <div class="clock-date" id="live-date">Memuat tanggal...</div>
+            </div>
+
+            <div class="neo-box" style="padding:18px; background:var(--purple); color:#111;">
+              <h3 style="margin-bottom:8px;">TEMA NEO-BRUTALISM</h3>
+              <p style="font-family:'Space Mono', monospace; font-size:12px; margin-bottom:10px;">Ganti warna aksen antarmuka:</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="neo-btn" style="background:#FFE600;" onclick="setTheme('theme-yellow')">ACID YELLOW</button>
+                <button class="neo-btn" style="background:#00F0FF;" onclick="setTheme('theme-cyan')">CYBER CYAN</button>
+                <button class="neo-btn" style="background:#FF6B9D;" onclick="setTheme('theme-pink')">HOT PINK</button>
+                <button class="neo-btn dark" onclick="setTheme('theme-dark')">DARK BRUTAL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="neo-box stat-card" style="background:#FFE600;" onclick="switchTab('tools')">
+            <h3>35 TOOLS</h3>
+            <strong>CANVAS, FAKE, DOWNLOAD & UTILITY</strong>
+            <p style="font-size:12px; margin-top:4px;">Dilengkapi pin favorit, salin URL, dan salin cURL.</p>
+          </div>
+          <div class="neo-box stat-card" style="background:var(--pink);" onclick="switchTab('chat')">
+            <h3>BLIZCHAT</h3>
+            <strong>GLOBAL CHAT ALL MEMBER</strong>
+            <p style="font-size:12px; margin-top:4px;">Daftar username & password, reply pesan, dan reaksi.</p>
+          </div>
+          <div class="neo-box stat-card" style="background:var(--lime);" onclick="switchTab('music')">
+            <h3>BLIZMUSIC</h3>
+            <strong>PLAYLIST & GAMING MODE</strong>
+            <p style="font-size:12px; margin-top:4px;">Lagu Indo & Inggris + floating player & shortcut.</p>
+          </div>
+          <div class="neo-box stat-card" style="background:var(--cyan);" onclick="showZenfixPopup()">
+            <h3>ZENFIX</h3>
+            <strong>OFFICIAL WHATSAPP CHANNEL</strong>
+            <p style="font-size:12px; margin-top:4px;">Klik untuk membuka link channel resmi.</p>
+          </div>
+        </div>
+
+        <!-- MINI UTILITY & PINNED TOOLS -->
+        <div class="panel-grid-2">
+          <div class="neo-box" style="padding:20px;">
+            <span class="badge" style="background:var(--cyan); margin-bottom:8px;">MINI UTILITY</span>
+            <h3 style="font-size:20px; margin-bottom:12px;">PASSWORD, BASE64 & URL QUICK TOOL</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="neo-btn lime" onclick="genPassword()">GENERATE PASSWORD</button>
+              <button class="neo-btn cyan" onclick="encodeBase64()">ENCODE BASE64</button>
+              <button class="neo-btn pink" onclick="decodeBase64()">DECODE BASE64</button>
+              <button class="neo-btn white" onclick="encodeUrlText()">ENCODE URL</button>
+            </div>
+            <input id="mini-util-input" class="neo-input" placeholder="Masukkan teks atau hasil utility di sini...">
+            <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+              <span id="mini-util-status" style="font-family:'Space Mono', monospace; font-size:11px;">Siap digunakan</span>
+              <button class="neo-btn" style="padding:5px 10px;" onclick="copyMiniUtil()">SALIN HASIL</button>
+            </div>
+          </div>
+
+          <div class="neo-box" style="padding:20px;">
+            <span class="badge" style="background:var(--orange); margin-bottom:8px;">PINNED TOOLS</span>
+            <h3 style="font-size:20px; margin-bottom:12px;">TOOLS FAVORIT TERSEMAT</h3>
+            <div id="dashboard-pinned-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOOLS -->
+      <section id="tab-tools" class="section">
+        <div class="neo-box" style="padding:18px; background:var(--cyan); color:#111; margin-bottom:18px;">
+          <h2 style="font-size:28px;">ALL TOOLS BLIZARD (35 TOOLS)</h2>
+          <p style="font-family:'Space Mono', monospace; font-size:12px; margin-top:4px;">
+            Pin tool favorit agar muncul di paling atas, lalu atur parameter dan jalankan.
+          </p>
+        </div>
+
+        <div class="tools-toolbar">
+          <input type="text" id="tool-search" class="neo-input" style="max-width:300px;" placeholder="Cari tool... (contoh: brat, fake, tiktok)" oninput="renderTools()">
+          <button class="neo-btn cat-btn active" onclick="filterCategory('ALL', this)">SEMUA</button>
+          <button class="neo-btn white cat-btn" onclick="filterCategory('CANVAS', this)">CANVAS & MEME</button>
+          <button class="neo-btn white cat-btn" onclick="filterCategory('FAKE', this)">FAKE & SOCIAL</button>
+          <button class="neo-btn white cat-btn" onclick="filterCategory('DOWNLOAD', this)">DOWNLOAD</button>
+          <button class="neo-btn white cat-btn" onclick="filterCategory('TOOLS', this)">UTILITY</button>
+        </div>
+
+        <div id="pinned-section-wrap" style="display:none; margin-bottom:20px;">
+          <span class="badge" style="background:var(--orange); margin-bottom:8px;">PINNED TOOLS</span>
+          <div class="tools-grid" id="pinned-tools-grid"></div>
+        </div>
+
+        <div class="tools-grid" id="tools-grid"></div>
+      </section>
+
+      <!-- BLIZCHAT -->
+      <section id="tab-chat" class="section">
+        <div class="chat-wrap">
+          <div id="chat-auth-box" class="neo-box" style="padding:24px; background:var(--pink); color:#111;">
+            <span class="badge" style="background:#FFF; margin-bottom:8px;">ALL MEMBER ACCESS</span>
+            <h2 style="font-size:28px; margin-bottom:6px;">BLIZCHAT — LOGIN / DAFTAR</h2>
+            <p style="font-size:13px; margin-bottom:16px;">
+              Daftar menggunakan Username dan Password untuk otomatis masuk ke ruang Chat Global. Semua pengguna berstatus MEMBER setara.
+            </p>
+            <div style="display:grid; gap:12px; max-width:440px;">
+              <div>
+                <label style="font-weight:700; font-size:12px; text-transform:uppercase;">Username</label>
+                <input id="chat-username" class="neo-input" placeholder="Masukkan username...">
+              </div>
+              <div>
+                <label style="font-weight:700; font-size:12px; text-transform:uppercase;">Password</label>
+                <input id="chat-password" type="password" class="neo-input" placeholder="Masukkan password...">
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="neo-btn lime" onclick="chatRegister()">DAFTAR & MASUK</button>
+                <button class="neo-btn" onclick="chatLogin()">LOGIN</button>
+              </div>
+              <p id="chat-auth-msg" style="font-family:'Space Mono', monospace; font-size:12px; font-weight:700;"></p>
+            </div>
+          </div>
+
+          <div id="chat-room-box" class="neo-box" style="padding:20px; display:none; background:var(--cyan); color:#111;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <div>
+                <h2 style="font-size:24px;">GLOBAL CHAT ROOM</h2>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                  <span class="badge" id="chat-user-badge" style="background:#FFE600;">@USER</span>
+                  <span class="badge" style="background:#FFF;">ROLE: MEMBER</span>
+                  <span class="badge" id="chat-mode-badge" style="background:var(--lime);">MODE: LOCAL</span>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="neo-btn white" onclick="toggleFirebaseConfig()">FIREBASE CONFIG</button>
+                <button class="neo-btn dark" onclick="chatLogout()">LOGOUT</button>
+              </div>
+            </div>
+
+            <div id="firebase-config-box" class="neo-box" style="display:none; padding:12px; margin-bottom:12px; background:#FFF;">
+              <p style="font-family:'Space Mono', monospace; font-size:11px; margin-bottom:8px;">
+                Isi Firebase Realtime Database URL (contoh: https://project-id-default-rtdb.firebaseio.com) agar chat tersinkron real-time lintas perangkat:
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="fb-db-url" class="neo-input" style="flex:1;" placeholder="https://your-db.firebaseio.com">
+                <button class="neo-btn lime" onclick="saveFirebaseUrl()">SIMPAN & HUBUNGKAN</button>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages"></div>
+
+            <div id="reply-preview-bar" style="display:none; background:#FFE600; border:2px solid #111; padding:6px 10px; margin-bottom:8px; font-family:'Space Mono', monospace; font-size:11px; justify-content:space-between; align-items:center;">
+              <span id="reply-preview-text"></span>
+              <button class="mini-chip" onclick="cancelReply()">BATAL REPLY</button>
+            </div>
+
+            <form onsubmit="sendChatMessage(event)" style="display:flex; gap:10px;">
+              <input id="chat-input" class="neo-input" placeholder="Ketik pesan ke chat global..." required>
+              <button class="neo-btn lime" type="submit">KIRIM</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLIZMUSIC -->
+      <section id="tab-music" class="section">
+        <div class="neo-box" style="padding:20px; background:var(--lime); color:#111; margin-bottom:16px;">
+          <h2 style="font-size:28px; margin-bottom:6px;">BLIZMUSIC — SPOTIFY & GAMING MODE</h2>
+          <p style="font-size:13px; margin-bottom:12px;">
+            Cari lagu Indonesia & Inggris, simpan ke Playlist Favorit, dan kontrol lewat Floating Player atau shortcut (<strong>Space</strong> = Play/Pause, <strong>Alt+N</strong> = Next, <strong>Alt+P</strong> = Prev).
+          </p>
+          <form onsubmit="searchMusic(event)" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <input id="music-query" class="neo-input" style="max-width:360px;" placeholder="Cari lagu atau artis Indonesia / Inggris...">
+            <button class="neo-btn dark" type="submit">CARI LAGU</button>
+            <button class="neo-btn" type="button" onclick="showPlaylistTracks()">LIHAT PLAYLIST (<span id="playlist-count">0</span>)</button>
+          </form>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge" style="background:#FFF;">MOOD PRESET:</span>
+            <button class="neo-btn orange" type="button" onclick="quickSearch('Phonk Drift')">MABAR / PHONK</button>
+            <button class="neo-btn cyan" type="button" onclick="quickSearch('Lofi Chill')">LOFI FOKUS</button>
+            <button class="neo-btn pink" type="button" onclick="quickSearch('Hindia')">INDO HITS</button>
+            <button class="neo-btn purple" type="button" onclick="quickSearch('The Weeknd')">ENGLISH HITS</button>
+          </div>
+        </div>
+
+        <div id="music-status" style="font-family:'Space Mono', monospace; font-size:13px; font-weight:700; margin-bottom:10px;"></div>
+        <div class="music-grid" id="music-results"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING MINI PLAYER -->
+  <div id="floating-player">
+    <div class="fp-header" id="fp-drag-handle">
+      <span class="badge" style="background:var(--lime); color:#111;">BLIZMUSIC FLOAT</span>
+      <button onclick="closeFloatingPlayer()" style="background:var(--pink); border:2px solid #FFF; color:#111; font-weight:700; padding:2px 8px; cursor:pointer; font-size:11px;">CLOSE</button>
+    </div>
+    <div class="fp-body">
+      <img id="fp-art" src="https://api.synoxcloud.xyz/assets/icon.jpg" alt="cover">
+      <div style="overflow:hidden;">
+        <div id="fp-title" style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Belum ada lagu</div>
+        <div id="fp-artist" style="font-family:'Space Mono', monospace; font-size:11px; color:var(--cyan); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pilih lagu di BlizMusic</div>
+      </div>
+    </div>
+    <div class="fp-controls">
+      <button onclick="playPrevTrack()" class="neo-btn white" style="padding:4px 8px; font-size:11px;">PREV</button>
+      <button onclick="togglePlay()" id="fp-play-btn" class="neo-btn" style="padding:4px 12px; font-size:11px;">PLAY</button>
+      <button onclick="playNextTrack()" class="neo-btn white" style="padding:4px 8px; font-size:11px;">NEXT</button>
+      <div class="fp-progress" onclick="seekAudio(event)">
+        <div class="fp-progress-bar" id="fp-progress-bar"></div>
+      </div>
+    </div>
+    <audio id="audio-player"></audio>
+  </div>
+
+  <script>
+    const API_KEY = 'dinonic-s-d3jqm6ju';
+    let sfxEnabled = true;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function playClickSfx() {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        gain.gain.setValueAtTime(0.03, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.045);
+      } catch {}
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button') || e.target.closest('.stat-card')) {
+        playClickSfx();
+      }
+    });
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfx-toggle-btn').textContent = 'SFX: ' + (sfxEnabled ? 'ON' : 'OFF');
+      showToast('Sound FX ' + (sfxEnabled ? 'diaktifkan' : 'dimatikan'));
+    }
+
+    function setTheme(cls) {
+      document.body.className = cls;
+      localStorage.setItem('bliz_theme', cls);
+      showToast('Tema diganti ke ' + cls.replace('theme-', '').toUpperCase());
+    }
+    const savedTheme = localStorage.getItem('bliz_theme');
+    if (savedTheme) document.body.className = savedTheme;
+
+    // INTRO & POPUP
+    const introVideo = document.getElementById('intro-video');
+    introVideo.addEventListener('ended', enterDashboard);
+
+    function toggleIntroSound() {
+      introVideo.muted = !introVideo.muted;
+    }
+
+    function enterDashboard() {
+      introVideo.pause();
+      document.getElementById('intro-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      showZenfixPopup();
+      loadInitialMusic();
+    }
+
+    function showZenfixPopup() {
+      document.getElementById('zenfix-popup').classList.add('active');
+    }
+    function closeZenfixPopup() {
+      document.getElementById('zenfix-popup').classList.remove('active');
+    }
+
+    // CLOCK
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+      document.getElementById('live-date').textContent = now.toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).toUpperCase();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // TABS
+    function switchTab(tab) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+    }
+
+    // MINI UTILITY
+    function genPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+      let out = '';
+      for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById('mini-util-input').value = out;
+      document.getElementById('mini-util-status').textContent = 'Password 16 karakter dibuat';
+    }
+    function encodeBase64() {
+      const val = document.getElementById('mini-util-input').value;
+      document.getElementById('mini-util-input').value = btoa(unescape(encodeURIComponent(val)));
+      document.getElementById('mini-util-status').textContent = 'Encoded ke Base64';
+    }
+    function decodeBase64() {
+      try {
+        const val = document.getElementById('mini-util-input').value;
+        document.getElementById('mini-util-input').value = decodeURIComponent(escape(atob(val)));
+        document.getElementById('mini-util-status').textContent = 'Decoded dari Base64';
+      } catch {
+        document.getElementById('mini-util-status').textContent = 'Input Base64 tidak valid';
+      }
+    }
+    function encodeUrlText() {
+      const val = document.getElementById('mini-util-input').value;
+      document.getElementById('mini-util-input').value = encodeURIComponent(val);
+      document.getElementById('mini-util-status').textContent = 'Encoded ke URL format';
+    }
+    function copyMiniUtil() {
+      const val = document.getElementById('mini-util-input').value;
+      navigator.clipboard?.writeText(val);
+      showToast('Hasil utility disalin');
+    }
+
+    // ALL 35 TOOLS
+    const TOOLS = [
+      { name: 'AppleMusic', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/applemusic', params: { title: 'Always Alone', artist: '#Savero01', cover: 'https://cdn.synoxcloud.xyz/storage/7enm0njw5qn6.png', current: '2:40', total: '04:11', progress: '53', color1: '#7b2cbf', color2: '#ff2a5f', color3: '#ff7e40' } },
+      { name: 'Bank Jago', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/bangjago', params: { nama: 'Savero', saldo: '50000000' } },
+      { name: 'Balogo', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/balogo', params: {} },
+      { name: 'Brat', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/brat', params: { text: 'Savero' } },
+      { name: 'BratVid', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/bratvid2', type: 'video', params: { text: 'just friend kok cemburu', theme: 'white', hold: '1.5' } },
+      { name: 'Bratvid v1', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/bratvid', type: 'video', params: { text: 'Savero Ganteng01' } },
+      { name: 'BratVid Gojo', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/bratvid-gojo', type: 'video', params: { text: 'Daijoubu da yo. Datte kimi yowai mon.' } },
+      { name: 'Dev Id Card', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/idcard', params: { name: 'Savero', title: 'Creator', script: 'All Tools Blizard', contact: 'https://t.me/Savero6701' } },
+      { name: 'Distracted Boy Meme', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/distracted-boy-meme', params: { text1: 'Ah tu cewe cakep juga ya', text2: 'Hei kamu ngeliatin kemana', text3: 'tu cowo ngeliatin gw naksir kah' } },
+      { name: 'Fake Call', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fakecall', params: { name: 'Ayang', time: '05:20', pp: 'https://c.top4top.io/p_3815w0ycy1.jpg' } },
+      { name: 'Fake Call Discord', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fakecalldiscord', params: { url1: 'https://u.pone.rs/egibumqi.jpg', url2: 'https://u.pone.rs/ljbdsuwd.jpg' } },
+      { name: 'Fake Ch', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fakech', params: { name: 'BLIZARD INFO TOOLS', followers: '3.621', time: '13.10' } },
+      { name: 'Fake Dana', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fake-dana', params: { nominal: '150000' } },
+      { name: 'Fake FF', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fakeff', params: { username: 'Savero Blizard', lobby: '30' } },
+      { name: 'Fake Gopay', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fake-gopay', params: { saldo: '890', koin: '159', terpakai: '0', bulan: 'Mei' } },
+      { name: 'Fake GB', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fakegroup', params: { text: 'Ambatunat|839|Hi', type: 'android' } },
+      { name: 'Fake ML', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fakeml', params: {} },
+      { name: 'Fake Wafat', cat: 'FAKE', url: 'https://api.dinonic.web.id/canvas/fakewafat', params: { fotourl: 'https://b.top4top.io/p_38235zels1.jpg', nama: 'Bwa bwa pekerja', lahir: '2013', wafat: '2026' } },
+      { name: 'Iqc', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/iqc', params: {} },
+      { name: 'Iqc Stiker', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/iqc-sticker', params: { nama: 'Blizard Tools', waktu: '00.00', photo: 'https://api.synoxcloud.xyz/assets/icon.jpg' } },
+      { name: 'Jarvis Meme', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/jarvis-meme', params: { text: 'jarvis tolong itu anunya di anu anukan' } },
+      { name: 'Poster Music', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/poster', params: { url: 'https://u.pone.rs/egibumqi.jpg', name: 'Martin Edward', title: 'Fashion' } },
+      { name: 'Poster Music v1', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/postermusic1', params: { q: 'Mata Air Hindia | Everything U Are Hindia | Kita Ke Sana Hindia | Secukupnya Hindia' } },
+      { name: 'Poster Music v2', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/postermusic2', params: { text: 'Mata Air Hindia | Everything U Are Hindia | Kita Ke Sana Hindia', url: 'https://u.pone.rs/egibumqi.jpg', mode: 'image' } },
+      { name: 'Poster Music v3', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/postermusic3', params: { text: 'Wish You Were Here | Hindia - Evaluasi', url: 'https://u.pone.rs/egibumqi.jpg', mode: 'image' } },
+      { name: 'Poster Music v4', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/postermusic4', params: { text: 'Mata Air Hindia | Everything U Are Hindia | Kita Ke Sana Hindia | Secukupnya Hindia', url: 'https://u.pone.rs/egibumqi.jpg', mode: 'image' } },
+      { name: 'Quote', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/quote4', params: { text: 'kalau boleh jujur saya merasa kehilangan' } },
+      { name: 'Quote1', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/quote', params: { text: 'Hidup itu seperti mengendarai sepeda. Untuk menjaga keseimbanganmu, kamu harus terus bergerak maju.', theme: 'quote' } },
+      { name: 'Wasted', cat: 'CANVAS', url: 'https://api.dinonic.web.id/canvas/wasted', params: { url: 'https://i.ibb.co.com/ZzQmb5qn/4f053443-ad1a-449e-8533-3bdc4265f997.jpg' } },
+      { name: 'Download TikTok', cat: 'DOWNLOAD', url: 'https://api.dinonic.web.id/download/tiktok', type: 'json', params: { url: '' } },
+      { name: 'TikTok Komen', cat: 'DOWNLOAD', url: 'https://api.dinonic.web.id/download/tiktok-komen', type: 'json', params: { url: 'https://vt.tiktok.com/ZSs9yGHJv/' } },
+      { name: 'Clone Website', cat: 'TOOLS', url: 'https://api.dinonic.web.id/tools/clone-website', type: 'json', params: { url: 'https://copywebsitetarget.netlify.app/', depth: '1', maxAssets: '300', zip: 'true', proxy: 'false' } },
+      { name: 'Tempmail Create', cat: 'TOOLS', url: 'https://api.dinonic.web.id/tools/tempmail-create', type: 'json', params: {} },
+      { name: 'Tempmail Inbox', cat: 'TOOLS', url: 'https://api.dinonic.web.id/tools/tempmail-inbox', type: 'json', params: { email: '' } },
+      { name: 'Tempmail Message', cat: 'TOOLS', url: 'https://api.dinonic.web.id/tools/tempmail-message', type: 'json', params: { email: '', id: '' } },
+    ];
+
+    let activeCat = 'ALL';
+    function getPinnedTools() { return JSON.parse(localStorage.getItem('bliz_pinned') || '[]'); }
+    function togglePinTool(name, ev) {
+      ev.stopPropagation();
+      const pins = getPinnedTools();
+      const idx = pins.indexOf(name);
+      if (idx > -1) pins.splice(idx, 1);
+      else pins.push(name);
+      localStorage.setItem('bliz_pinned', JSON.stringify(pins));
+      renderTools();
+      showToast(idx > -1 ? 'Pin dilepas: ' + name : 'Tool di-pin: ' + name);
+    }
+
+    function filterCategory(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.remove('active');
+        b.style.background = 'var(--surface)';
+      });
+      btn.classList.add('active');
+      btn.style.background = 'var(--accent)';
+      renderTools();
+    }
+
+    function buildToolCardHtml(t, isPinned) {
+      const idx = TOOLS.indexOf(t);
+      const badgeColor = t.cat === 'FAKE' ? 'var(--pink)' : t.cat === 'DOWNLOAD' ? 'var(--cyan)' : t.cat === 'TOOLS' ? 'var(--purple)' : 'var(--lime)';
+      return `
+        <div class="neo-box tool-card">
+          <div>
+            <div class="tool-card-top">
+              <span class="badge" style="background:${badgeColor}">${t.cat}</span>
+              <button class="pin-btn ${isPinned ? 'pinned' : ''}" onclick="togglePinTool('${t.name}', event)">${isPinned ? 'PINNED' : 'PIN'}</button>
+            </div>
+            <div class="tool-title">${t.name}</div>
+            <div class="tool-desc">${t.url.replace('https://api.dinonic.web.id', '')}</div>
+          </div>
+          <button class="neo-btn" onclick="openTool(${idx})">GUNAKAN TOOL</button>
+        </div>`;
+    }
+
+    function renderTools() {
+      const q = (document.getElementById('tool-search').value || '').toLowerCase();
+      const pins = getPinnedTools();
+      const filtered = TOOLS.filter(t => (activeCat === 'ALL' || t.cat === activeCat) && t.name.toLowerCase().includes(q));
+
+      const pinnedMatches = filtered.filter(t => pins.includes(t.name));
+      const normalMatches = filtered.filter(t => !pins.includes(t.name));
+
+      const pinWrap = document.getElementById('pinned-section-wrap');
+      const pinGrid = document.getElementById('pinned-tools-grid');
+      if (pinnedMatches.length > 0) {
+        pinWrap.style.display = 'block';
+        pinGrid.innerHTML = pinnedMatches.map(t => buildToolCardHtml(t, true)).join('');
+      } else {
+        pinWrap.style.display = 'none';
+      }
+
+      document.getElementById('tools-grid').innerHTML = normalMatches.map(t => buildToolCardHtml(t, false)).join('');
+
+      const dashPin = document.getElementById('dashboard-pinned-list');
+      if (pins.length === 0) {
+        dashPin.innerHTML = `<span style="font-family:'Space Mono', monospace; font-size:12px;">Belum ada tool yang di-pin. Buka tab TOOLS lalu klik PIN.</span>`;
+      } else {
+        dashPin.innerHTML = pins.map(name => {
+          const i = TOOLS.findIndex(x => x.name === name);
+          if (i === -1) return '';
+          return `<button class="neo-btn" onclick="switchTab('tools'); setTimeout(() => openTool(${i}), 80)">${name}</button>`;
+        }).join('');
+      }
+    }
+    renderTools();
+
+    function openTool(index) {
+      const t = TOOLS[index];
+      document.getElementById('tm-cat').textContent = t.cat;
+      document.getElementById('tm-title').textContent = t.name;
+      document.getElementById('tm-output').innerHTML = '';
+
+      const form = document.getElementById('tm-form');
+      const keys = Object.keys(t.params);
+      let html = '';
+      if (keys.length === 0) {
+        html += `<p style="font-family:'Space Mono', monospace; font-size:13px;">Tool ini tidak memerlukan input tambahan. Klik Generate untuk menjalankan.</p>`;
+      } else {
+        keys.forEach(k => {
+          html += `
+            <div>
+              <label style="font-weight:700; font-size:12px; text-transform:uppercase;">${k}</label>
+              <input class="neo-input" name="${k}" value="${String(t.params[k]).replace(/"/g, '&quot;')}">
+            </div>`;
+        });
+      }
+      html += `
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="neo-btn lime">GENERATE / JALANKAN</button>
+          <button type="button" class="neo-btn cyan" onclick="copyCurrentToolUrl('${t.url}')">SALIN URL</button>
+          <button type="button" class="neo-btn white" onclick="copyCurrentToolCurl('${t.url}')">SALIN CURL</button>
+        </div>`;
+      form.innerHTML = html;
+
+      function getBuiltUrl(baseUrl) {
+        const fd = new FormData(form);
+        const qp = new URLSearchParams({ apikey: API_KEY });
+        for (const [k, v] of fd.entries()) {
+          if (v !== '') qp.append(k, v);
+        }
+        return `${baseUrl}?${qp.toString()}`;
+      }
+
+      window.copyCurrentToolUrl = (baseUrl) => {
+        navigator.clipboard?.writeText(getBuiltUrl(baseUrl));
+        showToast('Endpoint URL disalin');
+      };
+      window.copyCurrentToolCurl = (baseUrl) => {
+        const cmd = `curl -X GET "${getBuiltUrl(baseUrl)}"`;
+        navigator.clipboard?.writeText(cmd);
+        showToast('Perintah cURL disalin');
+      };
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const finalUrl = getBuiltUrl(t.url);
+        const out = document.getElementById('tm-output');
+
+        if (t.type === 'video') {
+          out.innerHTML = `
+            <div class="result-box">
+              <video controls autoplay loop src="${finalUrl}"></video>
+              <a class="neo-btn cyan" href="${finalUrl}" target="_blank">BUKA / DOWNLOAD VIDEO</a>
+            </div>`;
+        } else if (t.type === 'json') {
+          out.innerHTML = `<div class="result-box">Memuat respons dari server...</div>`;
+          try {
+            const res = await fetch(finalUrl);
+            const txt = await res.text();
+            let pretty = txt;
+            try { pretty = JSON.stringify(JSON.parse(txt), null, 2); } catch {}
+            out.innerHTML = `<div class="result-box"><pre>${pretty}</pre><br><a class="neo-btn cyan" href="${finalUrl}" target="_blank">BUKA URL LANGSUNG</a></div>`;
+          } catch {
+            out.innerHTML = `<div class="result-box">Gagal fetch langsung dari browser. Buka endpoint di tab baru:<br><br><a class="neo-btn cyan" href="${finalUrl}" target="_blank">BUKA ENDPOINT</a></div>`;
+          }
+        } else {
+          out.innerHTML = `
+            <div class="result-box">
+              <img src="${finalUrl}" alt="${t.name}" onerror="this.style.display='none'">
+              <div style="text-align:center;">
+                <a class="neo-btn cyan" href="${finalUrl}" target="_blank">BUKA / DOWNLOAD GAMBAR</a>
+              </div>
+            </div>`;
+        }
+      };
+
+      document.getElementById('tool-modal').classList.add('active');
+    }
+
+    function closeToolModal() {
+      document.getElementById('tool-modal').classList.remove('active');
+    }
+
+    // BLIZCHAT (ALL MEMBER, REPLY, REACTION, OPTIONAL FIREBASE)
+    let replyTarget = null;
+    function getFirebaseUrl() { return (localStorage.getItem('bliz_fb_url') || '').replace(/\/+$/, ''); }
+    function toggleFirebaseConfig() {
+      const box = document.getElementById('firebase-config-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      document.getElementById('fb-db-url').value = getFirebaseUrl();
+    }
+    function saveFirebaseUrl() {
+      const val = document.getElementById('fb-db-url').value.trim();
+      if (val) localStorage.setItem('bliz_fb_url', val);
+      else localStorage.removeItem('bliz_fb_url');
+      updateChatModeBadge();
+      renderMessages();
+      showToast('Konfigurasi Firebase diperbarui');
+    }
+    function updateChatModeBadge() {
+      const el = document.getElementById('chat-mode-badge');
+      el.textContent = getFirebaseUrl() ? 'MODE: FIREBASE REALTIME' : 'MODE: LOCAL';
+    }
+
+    function getUsers() { return JSON.parse(localStorage.getItem('bliz_users') || '{}'); }
+    function getLocalMessages() {
+      const saved = JSON.parse(localStorage.getItem('bliz_msgs') || 'null');
+      if (saved) return saved;
+      return [{ id: 'm1', user: 'System', role: 'MEMBER', text: 'Selamat datang di BlizChat Global. Semua pengguna berstatus MEMBER.', time: 'NOW', reactions: { LIKE: 0, GG: 0, FIRE: 0 } }];
+    }
+
+    function chatRegister() {
+      const u = document.getElementById('chat-username').value.trim();
+      const p = document.getElementById('chat-password').value.trim();
+      const msg = document.getElementById('chat-auth-msg');
+      if (!u || !p) { msg.textContent = 'Username dan password wajib diisi.'; return; }
+      const users = getUsers();
+      users[u] = { password: p, role: 'MEMBER' };
+      localStorage.setItem('bliz_users', JSON.stringify(users));
+      localStorage.setItem('bliz_session', u);
+      msg.textContent = '';
+      renderChatState();
+    }
+
+    function chatLogin() {
+      const u = document.getElementById('chat-username').value.trim();
+      const p = document.getElementById('chat-password').value.trim();
+      const msg = document.getElementById('chat-auth-msg');
+      const users = getUsers();
+      const acc = users[u];
+      const valid = acc && (typeof acc === 'string' ? acc === p : acc.password === p);
+      if (!valid) {
+        msg.textContent = 'Username atau password salah. Klik DAFTAR & MASUK jika belum punya akun.';
+        return;
+      }
+      localStorage.setItem('bliz_session', u);
+      msg.textContent = '';
+      renderChatState();
+    }
+
+    function chatLogout() {
+      localStorage.removeItem('bliz_session');
+      renderChatState();
+    }
+
+    function renderChatState() {
+      const current = localStorage.getItem('bliz_session');
+      const authBox = document.getElementById('chat-auth-box');
+      const roomBox = document.getElementById('chat-room-box');
+      if (current) {
+        authBox.style.display = 'none';
+        roomBox.style.display = 'block';
+        document.getElementById('chat-user-badge').textContent = '@' + current;
+        updateChatModeBadge();
+        renderMessages();
+      } else {
+        authBox.style.display = 'block';
+        roomBox.style.display = 'none';
+      }
+    }
+
+    function setReplyTo(user, text) {
+      replyTarget = { user, text };
+      document.getElementById('reply-preview-bar').style.display = 'flex';
+      document.getElementById('reply-preview-text').textContent = `REPLY TO @${user}: "${text.slice(0, 50)}"`;
+      document.getElementById('chat-input').focus();
+    }
+    function cancelReply() {
+      replyTarget = null;
+      document.getElementById('reply-preview-bar').style.display = 'none';
+    }
+
+    async function reactMessage(id, key) {
+      const fb = getFirebaseUrl();
+      if (fb) {
+        try {
+          const res = await fetch(`${fb}/blizchat/messages/${id}/reactions/${key}.json`);
+          const cur = (await res.json()) || 0;
+          await fetch(`${fb}/blizchat/messages/${id}/reactions/${key}.json`, {
+            method: 'PUT',
+            body: JSON.stringify(cur + 1)
+          });
+          renderMessages();
+          return;
+        } catch {}
+      }
+      const msgs = getLocalMessages();
+      const target = msgs.find(m => m.id === id);
+      if (target) {
+        target.reactions = target.reactions || { LIKE: 0, GG: 0, FIRE: 0 };
+        target.reactions[key] = (target.reactions[key] || 0) + 1;
+        localStorage.setItem('bliz_msgs', JSON.stringify(msgs));
+        renderMessages();
+      }
+    }
+
+    async function fetchAllMessages() {
+      const fb = getFirebaseUrl();
+      if (fb) {
+        try {
+          const res = await fetch(`${fb}/blizchat/messages.json`);
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            return Object.entries(data).map(([id, val]) => ({ id, ...val }));
+          }
+          return [];
+        } catch {}
+      }
+      return getLocalMessages();
+    }
+
+    async function renderMessages() {
+      const current = localStorage.getItem('bliz_session');
+      const box = document.getElementById('chat-messages');
+      const msgs = await fetchAllMessages();
+      box.innerHTML = msgs.map(m => {
+        const rx = m.reactions || { LIKE: 0, GG: 0, FIRE: 0 };
+        const safeText = String(m.text || '').replace(/</g, '&lt;');
+        const safeUser = String(m.user || 'MEMBER').replace(/</g, '&lt;');
+        return `
+          <div class="chat-msg ${m.user === current ? 'me' : ''}">
+            <div class="chat-meta">
+              <span>@${safeUser} [MEMBER]</span>
+              <span>${m.time || ''}</span>
+            </div>
+            ${m.replyTo ? `<div class="reply-quote">Reply @${String(m.replyTo.user).replace(/</g, '&lt;')}: ${String(m.replyTo.text).replace(/</g, '&lt;')}</div>` : ''}
+            <div>${safeText}</div>
+            <div class="chat-actions">
+              <button class="mini-chip" onclick="setReplyTo('${safeUser}', '${safeText.replace(/'/g, '')}')">REPLY</button>
+              <button class="mini-chip" onclick="reactMessage('${m.id}', 'LIKE')">LIKE (${rx.LIKE || 0})</button>
+              <button class="mini-chip" onclick="reactMessage('${m.id}', 'GG')">GG (${rx.GG || 0})</button>
+              <button class="mini-chip" onclick="reactMessage('${m.id}', 'FIRE')">FIRE (${rx.FIRE || 0})</button>
+            </div>
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const current = localStorage.getItem('bliz_session');
+      const input = document.getElementById('chat-input');
+      if (!current || !input.value.trim()) return;
+      const newMsg = {
+        id: 'm_' + Date.now(),
+        user: current,
+        role: 'MEMBER',
+        text: input.value.trim(),
+        replyTo: replyTarget,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        reactions: { LIKE: 0, GG: 0, FIRE: 0 }
+      };
+
+      const fb = getFirebaseUrl();
+      if (fb) {
+        try {
+          await fetch(`${fb}/blizchat/messages.json`, {
+            method: 'POST',
+            body: JSON.stringify(newMsg)
+          });
+        } catch {}
+      } else {
+        const msgs = getLocalMessages();
+        msgs.push(newMsg);
+        localStorage.setItem('bliz_msgs', JSON.stringify(msgs));
+      }
+
+      input.value = '';
+      cancelReply();
+      renderMessages();
+    }
+
+    setInterval(() => {
+      if (getFirebaseUrl() && localStorage.getItem('bliz_session') && document.getElementById('tab-chat').classList.contains('active')) {
+        renderMessages();
+      }
+    }, 3500);
+
+    renderChatState();
+
+    // BLIZMUSIC (SEARCH + PLAYLIST + SHORTCUTS + FLOATING PLAYER)
+    let trackList = [];
+    let currentTrackIdx = -1;
+    const audio = document.getElementById('audio-player');
+
+    function getPlaylist() { return JSON.parse(localStorage.getItem('bliz_playlist') || '[]'); }
+    function updatePlaylistCount() {
+      document.getElementById('playlist-count').textContent = getPlaylist().length;
+    }
+    updatePlaylistCount();
+
+    function toggleSavePlaylist(idx) {
+      const t = trackList[idx];
+      if (!t) return;
+      const pl = getPlaylist();
+      const existsIdx = pl.findIndex(x => x.previewUrl === t.previewUrl);
+      if (existsIdx > -1) {
+        pl.splice(existsIdx, 1);
+        showToast('Dihapus dari playlist');
+      } else {
+        pl.push(t);
+        showToast('Disimpan ke playlist');
+      }
+      localStorage.setItem('bliz_playlist', JSON.stringify(pl));
+      updatePlaylistCount();
+    }
+
+    function showPlaylistTracks() {
+      trackList = getPlaylist();
+      document.getElementById('music-status').textContent = `Playlist Favorit kamu (${trackList.length} lagu)`;
+      renderMusicCards();
+    }
+
+    async function loadInitialMusic() {
+      await fetchMusic('Hindia');
+    }
+    function quickSearch(q) {
+      document.getElementById('music-query').value = q;
+      fetchMusic(q);
+    }
+    function searchMusic(e) {
+      e.preventDefault();
+      const q = document.getElementById('music-query').value.trim();
+      if (q) fetchMusic(q);
+    }
+    async function fetchMusic(query) {
+      const status = document.getElementById('music-status');
+      status.textContent = `Mencari lagu "${query}"...`;
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&limit=16`);
+        const data = await res.json();
+        trackList = (data.results || []).filter(t => t.previewUrl);
+        status.textContent = `Ditemukan ${trackList.length} lagu untuk "${query}"`;
+        renderMusicCards();
+      } catch {
+        status.textContent = 'Gagal memuat musik. Periksa koneksi internet.';
+      }
+    }
+
+    function renderMusicCards() {
+      const grid = document.getElementById('music-results');
+      const pl = getPlaylist();
+      if (trackList.length === 0) {
+        grid.innerHTML = `<div class="neo-box" style="padding:18px;">Tidak ada lagu untuk ditampilkan.</div>`;
+        return;
+      }
+      grid.innerHTML = trackList.map((t, i) => {
+        const saved = pl.some(x => x.previewUrl === t.previewUrl);
+        return `
+          <div class="track-card">
+            <div>
+              <img class="track-art" src="${t.artworkUrl100.replace('100x100', '300x300')}" alt="art">
+              <div style="font-weight:700; font-size:14px; margin-top:8px;">${t.trackName}</div>
+              <div style="font-family:'Space Mono', monospace; font-size:11px; opacity:0.85;">${t.artistName}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="neo-btn cyan" style="flex:1; padding:7px;" onclick="playTrack(${i})">PLAY</button>
+              <button class="neo-btn white" style="padding:7px;" onclick="toggleSavePlaylist(${i})">${saved ? 'SAVED' : 'SAVE'}</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function playTrack(idx) {
+      if (!trackList[idx]) return;
+      currentTrackIdx = idx;
+      const t = trackList[idx];
+      audio.src = t.previewUrl;
+      audio.play();
+      document.getElementById('floating-player').classList.add('active');
+      document.getElementById('fp-art').src = t.artworkUrl100;
+      document.getElementById('fp-title').textContent = t.trackName;
+      document.getElementById('fp-artist').textContent = t.artistName;
+      document.getElementById('fp-play-btn').textContent = 'PAUSE';
+    }
+    function togglePlay() {
+      if (!audio.src) return;
+      if (audio.paused) { audio.play(); document.getElementById('fp-play-btn').textContent = 'PAUSE'; }
+      else { audio.pause(); document.getElementById('fp-play-btn').textContent = 'PLAY'; }
+    }
+    function playNextTrack() {
+      if (trackList.length === 0) return;
+      playTrack((currentTrackIdx + 1) % trackList.length);
+    }
+    function playPrevTrack() {
+      if (trackList.length === 0) return;
+      playTrack((currentTrackIdx - 1 + trackList.length) % trackList.length);
+    }
+    function closeFloatingPlayer() {
+      audio.pause();
+      document.getElementById('floating-player').classList.remove('active');
+    }
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        document.getElementById('fp-progress-bar').style.width = ((audio.currentTime / audio.duration) * 100) + '%';
+      }
+    });
+    audio.addEventListener('ended', playNextTrack);
+    function seekAudio(e) {
+      if (!audio.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+    }
+
+    // KEYBOARD SHORTCUTS FOR BLIZMUSIC
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.code === 'Space' && audio.src) {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.altKey && e.key.toLowerCase() === 'n') {
+        playNextTrack();
+      } else if (e.altKey && e.key.toLowerCase() === 'p') {
+        playPrevTrack();
+      }
+    });
+
+    // DRAGGABLE FLOATING PLAYER
+    (function makeDraggable() {
+      const el = document.getElementById('floating-player');
+      const handle = document.getElementById('fp-drag-handle');
+      let dragging = false, sx, sy, ox, oy;
+      handle.addEventListener('mousedown', e => {
+        dragging = true; sx = e.clientX; sy = e.clientY;
+        const r = el.getBoundingClientRect(); ox = r.left; oy = r.top;
+      });
+      document.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        el.style.left = (ox + e.clientX - sx) + 'px';
+        el.style.top = (oy + e.clientY - sy) + 'px';
+        el.style.right = 'auto'; el.style.bottom = 'auto';
+      });
+      document.addEventListener('mouseup', () => dragging = false);
+    })();
+  </script>
+</body>
+</html>
